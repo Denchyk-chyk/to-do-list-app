@@ -1,0 +1,16 @@
+@model string
+
+<form asp-controller="Tasks" asp-action="Search" method="get" class="d-flex gap-2">
+    <div class="input-group">
+        <input type="text"
+               name="query"
+               value="@Model"
+               class="form-control"
+               placeholder="Search tasks..."
+               aria-label="Search">
+
+        <button class="btn btn-outline-primary" type="submit">
+            <i class="bi bi-search"></i> Search
+        </button>
+    </div>
+</form>

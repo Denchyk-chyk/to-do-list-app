@@ -1,0 +1,35 @@
+@using WebApp.Models.Display
+@model IEnumerable<TodoListItemViewModel>
+@{
+    ViewData["Title"] = "My Lists";
+}
+
+<div class="container mt-4">
+    <h2>My To-Do Lists</h2>
+    <hr />
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You don't have any to-do lists yet.
+            <a asp-action="@ControllersNavigator.CommonActions.CreateAction">Create your first list!</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var list in Model)
+            {
+                <div class="col-md-4 mb-3">
+                    <partial name="_ListPartial" model="@list" />
+                </div>
+            }
+
+            <div class="col-md-4 mb-3">
+                <a asp-action="@ControllersNavigator.CommonActions.CreateAction" class="text-decoration-none h-100">
+                    <partial name="_CreateCardPartial" model='(string)"Add New List"' />
+                </a>
+            </div>
+        </div>
+    }
+</div>

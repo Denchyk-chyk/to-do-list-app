@@ -1,0 +1,43 @@
+@model TaskItemViewModel
+
+<div class="list-group-item list-group-item-action p-4 position-relative">
+    <div class="row align-items-center">
+        <div class="col d-flex flex-column h-100" style="min-height: 80px">
+            <div>
+                <h5 class="mb-1 @(Model.IsCompleted ? "text-muted text-decoration-line-through" : (Model.IsOverdue ? "text-danger" : ""))">
+                    <a asp-action="@ControllersNavigator.TodoTasks.DetailsAction" asp-route-id="@Model.Id"
+                       class="text-reset text-decoration-none stretched-link fs-5">
+                        @Model.Title
+                    </a>
+                </h5>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center w-100 mt-auto">
+                <div>
+                    <span class="badge @(Model.IsOverdue ? "bg-danger" : (Model.IsCompleted ? "bg-light" : "bg-info")) text-dark fw-normal">
+                        <i class="bi @(Model.IsOverdue ? "bi-clock-history" : "bi-calendar3") me-1"></i>
+                        @Model.DueDate
+                    </span>
+                </div>
+
+                <span class="ms-2" style="position: relative; z-index: 2;">
+                    @if (!string.IsNullOrEmpty(Model.AssigneeId) && Model.AssigneeId != Model.OwnerId)
+                    {
+                        @if (!Model.IsOwner)
+                        {
+                            <span class="badge @(Model.IsCompleted ? "bg-light" : "bg-warning") text-dark small fw-normal">
+                                Assigned to you by <b>@Model.OwnerName</b>
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge @(Model.IsCompleted ? "bg-light" : "bg-warning") text-dark border small fw-normal">
+                                Assigned to <b>@Model.AssigneeName</b>
+                            </span>
+                        }
+                    }
+                </span>
+            </div>
+        </div>
+    </div>
+</div>

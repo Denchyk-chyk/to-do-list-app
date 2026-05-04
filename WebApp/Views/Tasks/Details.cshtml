@@ -1,0 +1,211 @@
+@using WebApp.Services
+@model TaskDetailsViewModel
+@{
+    ViewData["Title"] = "Task Details";
+    ViewBag.IsOwner = Model.IsOwner;
+    ViewBag.TaskId = Model.Task.Id;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5">
+                    <div class="d-flex justify-content-between align-items-center mb-0">
+                        <h2 class="display-6 fw-bold fs-2 mb-0 position-relative" style="top: 10px">@Model.Task.Title</h2>
+
+                        <div class="d-flex gap-2 pt-4">
+                            @if (Model.IsOwner)
+                            {
+                                <a asp-action="Edit" asp-route-id="@Model.Task.Id"
+                                   class="btn btn-outline-warning px-4 text-decoration-none">
+                                    Edit
+                                </a>
+
+                                <form asp-controller="@ControllersNavigator.TodoTasks.Controller"
+                                      asp-action="@ControllersNavigator.CommonActions.DeleteAction"
+                                      method="post"
+                                      onsubmit="return confirm('Are you sure?');">
+                                    <input type="hidden" name="id" value="@Model.Task.Id" />
+                                    <input type="hidden" name="listId" value="@Model.Task.TodoListId" />
+                                    <button type="submit" class="btn btn-outline-danger px-4">
+                                        Delete
+                                    </button>
+                                </form>
+                            }
+
+                            <div class="status-actions">
+                                @if (Model.Task.StatusId == ApiConstants.TaskStatuses[ApiConstants.NotStartedTaskStatus])
+                                {
+                                    <form asp-action="@ControllersNavigator.TodoTasks.StartAction" asp-route-id="@Model.Task.Id" method="post">
+                                        <button type="submit" class="btn btn-primary">Start</button>
+                                    </form>
+                                }
+                                else if (Model.Task.StatusId == ApiConstants.TaskStatuses[ApiConstants.InProgressTaskStatus])
+                                {
+                                    <form asp-action="@ControllersNavigator.TodoTasks.FinishAction" asp-route-id="@Model.Task.Id" method="post">
+                                        <button type="submit" class="btn btn-success">Complete</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success px-3 fs-6 fw-normal d-inline-flex align-items-center h-100">Completed</span>
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr class="mt-3 mb-4 text-muted">
+
+                    <div class="mb-4">
+                        <h5 class="text-secondary text-uppercase small fw-bold mb-3">Tags</h5>
+                        <div class="d-flex flex-nowrap g-0 gap-2">
+                            <partial name="_TagListPartial" model="Model.CurrentTags" />
+
+                            @if (Model.IsOwner)
+                            {
+                                <form asp-controller="@ControllersNavigator.Tags.Controller"
+                                      asp-action="@ControllersNavigator.CommonActions.AddAction"
+                                      asp-route-taskId="@Model.Task.Id"
+                                      method="post"
+                                      class="row g-0 gap-2 align-items-center">
+
+                                    <div class="col-auto">
+                                        <select asp-for="SelectedTagId"
+                                                class="btn btn-outline-secondary btn-sm text-start p-2"
+                                                asp-items="@(new SelectList(Model.AvailableTags, "Id", "Name"))">
+                                            <option value="">Add a Tag</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-auto">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm p-2">Add</button>
+                                    </div>
+                                </form>
+                            }
+                        </div>
+
+
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Task.Description))
+                    {
+                        <div class="mb-4">
+                            <h5 class="text-secondary text-uppercase small fw-bold mb-2">Description</h5>
+                            <p class="fs-5 fw-lighter">@Model.Task.Description</p>
+                        </div>
+                    }
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded shadow-sm h-100">
+                                <h6 class="text-muted small mb-1">Due Date</h6>
+                                <p class="mb-0 mt-2 fw-bold">
+                                    @(Model.Task.DueDate?.ToString("MMM dd, yyyy") ?? "No deadline")
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="px-3 pt-3 pb-1 bg-light rounded shadow-sm h-100 d-flex flex-column justify-content-between">
+                                <div >
+                                    <h6 class="text-muted small mb-2">Assigned to</h6>
+                                    <div class="d-flex flex-nowrap">
+                                        <p class="mb-0 fw-bold">
+                                            @if (Model.IsOwner && Model.IsAssigned)
+                                            {
+                                                @:@Model.AssigneeName</b>
+                                            }
+                                            else if (!Model.IsOwner)
+                                            {
+                                                @:You by @Model.OwnerName
+                                            }
+                                            else
+                                            {
+                                                @:no one
+                                            }
+                                        </p>
+                                        <div class="me-auto"></div>
+                                        <form asp-action="@ControllersNavigator.TodoTasks.ReassignAction" asp-route-id="@Model.Task.Id" method="get">
+                                            <button type="submit" class="btn btn-light text-decoration-underline btn-sm">Reassign</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="comments-section mt-3">
+                        <h5 class="text-secondary text-uppercase small fw-bold mb-2">Comments (@Model.Comments.Count())</h5>
+
+                        <div id="comment-form-anchor" class="card mt-4 border-primary">
+                            <div class="card-body">
+                                <h6 class="card-title">@(Model.CurrentComment?.Id > 0 ? "Edit Your Comment" : "Leave a Comment")</h6>
+
+                                <form asp-action="@(Model.CurrentComment?.Id > 0 ? "EditComment" : "AddComment")"
+                                      asp-route-taskId="@Model.Task.Id"
+                                      method="post">
+
+                                    <input type="hidden" asp-for="CurrentComment.Id" />
+                                    <input type="hidden" asp-for="CurrentComment.TaskId" value="@Model.Task.Id" />
+
+                                    <div class="mb-3 fs-6">
+                                        <textarea asp-for="CurrentComment.Text" class="form-control" rows="1"></textarea>
+                                        <span asp-validation-for="CurrentComment.Text" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between">
+                                        @if (Model.CurrentComment?.Id > 0)
+                                        {
+                                            <a asp-action="Details" asp-route-id="@Model.Task.Id" class="btn btn-link text-muted">Cancel Edit</a>
+                                        }
+                                        <button type="submit" class="btn btn-primary px-4 btn-sm">
+                                            @(Model.CurrentComment?.Id > 0 ? "Save Changes" : "Post Comment")
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        @foreach (var comment in Model.Comments)
+                        {
+                            <div class="card mb-3 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold text-primary">@comment.AuthorName</span>
+                                        <small class="text-muted">@comment.CreatedDate.ToString("MMM dd, HH:mm")</small>
+                                    </div>
+
+                                    <p class="mb-1">@comment.Text</p>
+
+                                    @if (comment.IsCurrentUserAuthor)
+                                    {
+                                        <div class="d-flex gap-2 justify-content-end">
+                                            <a asp-action="Details"
+                                               asp-route-id="@Model.Task.Id"
+                                               asp-route-editCommentId="@comment.Id"
+                                               class="btn btn-sm btn-outline-secondary">
+                                                Edit
+                                            </a>
+
+                                            <form asp-action="DeleteComment"
+                                                  asp-route-taskId="@Model.Task.Id"
+                                                  asp-route-id="@comment.Id"
+                                                  method="post"
+                                                  onsubmit="return confirm('Delete this comment?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                            </form>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

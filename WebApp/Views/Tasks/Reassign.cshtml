@@ -1,0 +1,32 @@
+@model UserAssignmentViewModel
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-warning text-dark py-3">
+                <h4 class="mb-0">Reassign @Model.TaskName to Another User</h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="@ControllersNavigator.TodoTasks.ReassignAction" asp-route-id="@Model.TaskId" method="post">
+                    <input type="hidden" asp-for="TaskId" />
+                    <input type="hidden" asp-for="IsOwner" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AssigneeName" class="form-label fw-bold"></label>
+                        <input asp-for="AssigneeName" class="form-control" placeholder="Enter Username to reassign..." />
+                        <span asp-validation-for="AssigneeName" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="@ControllersNavigator.TodoTasks.DetailsAction"
+                           asp-route-id="@Model.TaskId"
+                           class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-warning px-4">Reassign</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

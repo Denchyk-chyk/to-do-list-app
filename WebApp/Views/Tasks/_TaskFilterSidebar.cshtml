@@ -1,0 +1,74 @@
+@model TaskQueryParametersViewModel
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h4 class="card-title mb-4">Filters</h4>
+
+        <form asp-action="Assigned" method="post">
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-filter"></i> Apply Filters
+                </button>
+                <a asp-action="Assigned" class="btn btn-link btn-sm text-decoration-none text-muted">Reset All</a>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="fw-bold text-uppercase small text-muted mb-3">Sort By</h6>
+                @for (int i = 0; i < TaskQueryParametersViewModel.TaskSortFieldNames.Length; i++)
+                {
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio"
+                               asp-for="SortBy"
+                               value="@i"
+                               id="sort_@i">
+                        <label class="form-check-label" for="sort_@i">
+                            @TaskQueryParametersViewModel.TaskSortFieldNames[i]
+                        </label>
+                    </div>
+                }
+
+                <div class="form-check form-switch mt-3">
+                    <input class="form-check-input" type="checkbox" asp-for="IsDescending" id="isDesc">
+                    <label class="form-check-label" for="isDesc">Descending Order</label>
+                </div>
+            </div>
+
+            <hr />
+
+            <h6 class="fw-bold text-uppercase small text-muted mb-2">Statuses</h6>
+
+            @foreach (var statusName in TaskQueryParametersViewModel.AllStatuses)
+            {
+                <div class="form-check">
+                    <input type="checkbox" name="Statuses" value="@statusName"
+                           class="form-check-input"
+                           @(Model.Statuses.Contains(statusName) ? "checked" : "") />
+                    <label class="form-check-label">@statusName</label>
+                </div>
+            }
+
+            <hr />
+
+            <div class="mb-4">
+                <h6 class="fw-bold text-uppercase small text-muted mb-2">Tags</h6>
+                <div class="d-flex flex-column gap-2">
+                    @for (int i = 0; i < Model.Tags.Count; i++)
+                    {
+                        <div class="form-check">
+                            <input type="hidden" asp-for="Tags[i].Id" />
+                            <input type="hidden" asp-for="Tags[i].Name" />
+                            <input type="hidden" asp-for="Tags[i].Color" />
+
+                            <input class="form-check-input" type="checkbox" asp-for="Tags[i].IsSelected" id="tag_@Model.Tags[i].Id">
+                            <label class="form-check-label d-flex align-items-center" for="tag_@Model.Tags[i].Id">
+                                <span class="badge rounded-circle me-2" style="width: 12px; height: 12px; background-color: @Model.Tags[i].Color;"></span>
+                                @Model.Tags[i].Name
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

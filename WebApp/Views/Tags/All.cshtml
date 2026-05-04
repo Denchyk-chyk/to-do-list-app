@@ -1,0 +1,34 @@
+@model IEnumerable<TagItemViewModel>
+@{
+    ViewData["Title"] = "All Tags";
+}
+
+<div class="container mt-4">
+    <h2>All Tags</h2>
+    <hr />
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            There are no tags yet.
+            <a asp-action="@ControllersNavigator.CommonActions.CreateAction">Create the first tag!</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var tag in Model)
+            {
+                <div class="col-md-3 mb-3">
+                    <partial name="_TagPartial" model='@tag' />
+                </div>
+            }
+
+            <div class="col-md-3 mb-3">
+                <a asp-action="Create" class="text-decoration-none h-100 d-flex flex-column">
+                    <partial name="_CreateCardPartial" model='(string)"Add New Tag"' />
+                </a>
+            </div>
+        </div>
+    }
+</div>

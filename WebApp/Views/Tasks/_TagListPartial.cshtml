@@ -1,0 +1,35 @@
+@model IEnumerable<TagViewModel>
+@{
+    bool isOwner = ViewBag.IsOwner ?? false;
+    int taskId = ViewBag.TaskId ?? 0;
+}
+
+<div class="d-flex flex-wrap g-0 gap-2">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var tag in Model)
+        {
+            <span class="badge px-3 d-inline-flex fw-normal align-items-center g-0 gap-2"
+                  style="background-color: @tag.Color; font-size: 1rem">
+                @tag.Name
+
+                @if (isOwner)
+                {
+                    <form asp-controller="@ControllersNavigator.Tags.Controller"
+                          asp-action="@ControllersNavigator.CommonActions.RemoveAction"
+                          asp-route-taskId="@taskId"
+                          asp-route-id="@tag.Id"
+                          method="post"
+                          class="d-inline">
+
+                        <button type="submit"
+                                class="btn-close btn-close-white small"
+                                style="font-size: 0.6rem;"
+                                aria-label="Remove Tag"`>
+                        </button>
+                    </form>
+                }
+            </span>
+        }
+    }
+</div>

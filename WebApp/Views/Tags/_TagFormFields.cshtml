@@ -1,0 +1,15 @@
+@model TagViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label font-weight-bold"></label>
+    <input asp-for="Name" class="form-control" placeholder="e.g. Urgent, Work, Personal" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Color" class="form-label"></label>
+    <input asp-for="Color" type="color" class="form-control form-control-color" title="Choose your color" />
+    <span asp-validation-for="Color" class="text-danger"></span>
+</div>

@@ -1,0 +1,24 @@
+@model TaskViewModel
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white py-3">
+                <h4 class="mb-0">New Task</h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="@ControllersNavigator.CommonActions.AddAction" method="post">
+                    <partial name="_TaskFormFields" model="Model" />
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a
+                           asp-action="@ControllersNavigator.CommonActions.AllAction"
+                           asp-route-id="@Model.TodoListId"
+                           class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

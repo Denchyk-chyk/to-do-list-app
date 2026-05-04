@@ -1,0 +1,27 @@
+@model TaskViewModel
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 border-4">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0">Edit Task: <b>@Model.Title</b></h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="@ControllersNavigator.CommonActions.EditAction" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="OwnerId" />
+
+                    <partial name="_TaskFormFields" model="Model" />
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a
+                           asp-action="@ControllersNavigator.TodoTasks.DetailsAction"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-outline-secondary">Back to List</a>
+                        <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

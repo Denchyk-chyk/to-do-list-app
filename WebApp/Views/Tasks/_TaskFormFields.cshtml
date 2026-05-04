@@ -1,0 +1,25 @@
+@model TaskViewModel
+
+<input type="hidden" asp-for="TodoListId" />
+<input type="hidden" asp-for="StatusId" />
+<input type="hidden" asp-for="AssigneeId" />
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="Title" for="task-title" class="form-label font-weight-bold"></label>
+    <input asp-for="Title" id="task-title" class="form-control" placeholder="What needs to be done?" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" for="task-desc" class="form-label"></label>
+    <textarea asp-for="Description" id="task-desc" class="form-control" rows="3" placeholder="Optional details..."></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="DueDate" for="task-due" class="form-label"></label>
+    <input asp-for="DueDate" id="task-due" class="form-control" type="date" />
+    <span asp-validation-for="DueDate" class="text-danger"></span>
+</div>

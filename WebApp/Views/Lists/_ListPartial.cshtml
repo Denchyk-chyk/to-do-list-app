@@ -1,0 +1,21 @@
+@model TodoListItemViewModel
+
+<div class="card shadow-sm h-100">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="card-title">@Model.Title</h5>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning btn-sm">Edit</a>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+            <a asp-controller="@ControllersNavigator.TodoTasks.Controller"
+               asp-action="@ControllersNavigator.CommonActions.AllAction" asp-route-listId="@Model.Id"
+               class="btn btn-outline-primary btn-sm">
+                View Tasks
+            </a>
+            <form asp-action="@ControllersNavigator.CommonActions.DeleteAction" asp-route-id="@Model.Id" method="post"
+                  onsubmit="return confirm('Are you sure you want to delete this list?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
